@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<!-- Academy Plus - Student Profile. Source pen: https://codepen.io/Ahmed-m-Fawzy/pen/YPWmoxN -->
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف الطالب الاحترافي | Clean UI</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Clean & Professional Palette */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --secondary: #64748b;
+            --success: #059669;
+            --success-soft: #d1fae5;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --warning: #d97706;
+            --warning-soft: #fef3c7;
+            
+            --dark: #0f172a;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            
+            --bg-body: #f3f4f6; 
+            --bg-card: #ffffff; 
+            --bg-alt: #f8fafc; 
+            
+            --border: #e2e8f0;
+            --border-focus: #c7d2fe;
+            
+            /* Modern Dimensions */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-focus: 0 0 0 3px rgba(79, 70, 229, 0.15);
+            
+            --font-heading: 'Tajawal', sans-serif;
+            --font-body: 'Cairo', sans-serif;
+            --transition: all 0.2s ease-in-out;
+            
+            --karnay-top: #b488c7;
+            --plus-color: #2666c9; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-body); background-color: var(--bg-body); color: var(--text-main); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px 15px; line-height: 1.6; }
+
+        /* ================= إخفاء أشرطة التمرير ================= */
+        .profile-content::-webkit-scrollbar, .timeline::-webkit-scrollbar, .notes-list::-webkit-scrollbar, .tabs-container::-webkit-scrollbar, .table-responsive::-webkit-scrollbar { display: none; }
+        .profile-content, .timeline, .notes-list, .tabs-container, .table-responsive { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ================= MODAL CONTAINER ================= */
+        .profile-wrapper { width: 1100px; max-width: 100%; background: var(--bg-card); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; max-height: 95vh; position: relative; border: 1px solid var(--border); }
+
+        /* ================= TOP HEADER ================= */
+        .profile-top-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 30px 40px; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; gap: 20px; background: var(--bg-card); border-radius: var(--radius-xl) var(--radius-xl) 0 0; position: relative; z-index: 50; }
+        
+        .close-btn { position: absolute; top: 20px; left: 20px; color: var(--text-muted); background: var(--bg-alt); width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; border: 1px solid var(--border); transition: var(--transition); }
+        .close-btn:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+        
+        .user-identity { display: flex; align-items: center; gap: 20px; flex: 1; min-width: 300px; }
+        .avatar-wrap { width: 90px; height: 90px; border-radius: 50%; position: relative; background: var(--bg-body); display: flex; justify-content: center; align-items: center; flex-shrink: 0; border: 1px solid var(--border); }
+        .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; padding: 3px;}
+        .btn-edit-avatar { position: absolute; bottom: 0; right: 0; width: 28px; height: 28px; background: white; color: var(--text-muted); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 1px solid var(--border); transition: var(--transition); font-size: 0.9rem; box-shadow: var(--shadow-sm); }
+        .btn-edit-avatar:hover { color: var(--primary); border-color: var(--primary); }
+
+        .user-details { display: flex; flex-direction: column; gap: 6px; }
+        .user-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .student-name { font-family: var(--font-heading); font-weight: 800; font-size: 1.6rem; color: var(--dark); margin: 0; line-height: 1; }
+        
+        .status-dropdown-container { position: relative; }
+        .status-badge { padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; transition: var(--transition); cursor: pointer; user-select: none; }
+        .status-badge.active { background: var(--success-soft); color: var(--success); border-color: #a7f3d0; }
+        .status-badge.blocked { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+        .status-badge:hover { filter: brightness(0.95); }
+        
+        .header-status-menu { position: absolute; top: calc(100% + 5px); right: 0; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); min-width: 170px; padding: 6px; display: none; z-index: 100; animation: fadeIn 0.2s ease; }
+        .header-status-menu.show { display: block; }
+        .header-status-item { padding: 8px 12px; font-size: 0.85rem; font-weight: 700; color: var(--text-main); cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 8px; transition: var(--transition); }
+        .header-status-item:hover { background: var(--bg-body); }
+
+        .user-meta { display: flex; align-items: center; gap: 15px; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; flex-wrap: wrap; }
+        .user-meta span { display: flex; align-items: center; gap: 5px; }
+        .user-meta i { color: var(--secondary); font-size: 1.1rem; }
+        .user-meta .id-text { font-family: monospace; letter-spacing: 0.5px; color: var(--dark); font-weight: 700; }
+
+        .header-actions { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; justify-content: center; height: 100%; margin-top: 10px;}
+        .user-actions-row { display: flex; gap: 10px; }
+        .action-btn { padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: white; font-family: var(--font-heading); font-weight: 700; font-size: 0.85rem; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .action-btn:hover { background: var(--bg-alt); border-color: var(--text-muted); }
+        .action-btn.wa { color: #059669; border-color: #a7f3d0; background: #ecfdf5; box-shadow: none; }
+        .action-btn.wa:hover { background: #d1fae5; }
+        .action-btn.primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; box-shadow: none;}
+        .action-btn.primary:hover { background: var(--primary); color: white; }
+        .action-btn i { font-size: 1.1rem; }
+
+        /* ================= MAIN CONTENT & TABS ================= */
+        .profile-content { padding: 0; display: flex; flex-direction: column; background: var(--bg-alt); overflow-y: auto; flex: 1; }
+        
+        .tabs-container { display: flex; gap: 25px; border-bottom: 1px solid var(--border); padding: 0 40px; background: var(--bg-card); overflow-x: auto; flex-shrink: 0; position: sticky; top: 0; z-index: 40;}
+        .tab-btn { padding: 15px 5px; background: transparent; border: none; font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--text-muted); cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+        .tab-btn:hover { color: var(--dark); }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); color: var(--dark); }
+
+        .tab-pane { display: none; animation: fadeIn 0.3s ease; padding: 30px 40px; }
+        .tab-pane.active { display: block; }
+
+        .section-title { font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem; color: var(--dark); display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+        .section-title i { color: var(--text-muted); font-size: 1.2rem; font-weight: normal; }
+
+        /* ================= TAB 1: OVERVIEW ================= */
+        .kpi-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .kpi-box { background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; box-shadow: var(--shadow-sm); }
+        .kpi-label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .kpi-label i { font-size: 1.1rem; }
+        .kpi-value { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 900; color: var(--dark); line-height: 1; margin: 5px 0;}
+        .kpi-subtext { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .progress-bar-bg { width: 100%; height: 4px; background: var(--bg-body); border-radius: 4px; margin-top: auto; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+        /* ID Cards Module */
+        .id-cards-wrapper { display: flex; flex-wrap: nowrap; gap: 20px; justify-content: center; align-items: center; background: var(--bg-card); padding: 25px; border-radius: var(--radius-md); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 30px;}
+        
+        .id-side { width: 340px; height: 215px; min-height: 215px; max-height: 215px; background: white; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border); flex-shrink: 0; box-sizing: border-box; }
+        .id-side-top { background: var(--karnay-top); padding: 0 15px; color: white; display: flex; justify-content: space-between; align-items: center; height: 45px; min-height: 45px; box-sizing: border-box;}
+        .id-side-top h5 { font-size: 0.75rem; font-weight: 800; margin: 0; }
+        .id-side-top .k-badge { background: white; color: var(--plus-color); padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 900; letter-spacing: 1px; margin: 0; }
+        
+        .id-side-body { display: flex; padding: 15px; gap: 15px; flex: 1; align-items: center; box-sizing: border-box;}
+        .id-side-photo { width: 75px; height: 100px; border-radius: 8px; border: 2px solid var(--border); object-fit: cover; flex-shrink: 0; }
+        .id-side-info { flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: right; justify-content: center; overflow: hidden; }
+        .info-block { display: flex; flex-direction: column; gap: 2px; }
+        .id-side-label { font-size: 0.55rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; line-height: 1; }
+        .id-side-value { font-size: 0.8rem; color: var(--text-main); font-weight: 800; line-height: 1.3; display: block; word-wrap: break-word; }
+        .id-side-value.highlight { color: var(--primary); font-size: 0.9rem; }
+        
+        .id-side-footer { background: var(--bg-alt); padding: 0 15px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; height: 40px; min-height: 40px; width: 100%; box-sizing: border-box;}
+        .id-side-footer span { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); display: inline-flex; align-items: center; margin: 0; }
+
+        .id-back-content { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 15px; }
+        .id-back-logo-img { width: 90px; height: 90px; object-fit: contain; }
+
+        /* Timeline & Notes */
+        .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .overview-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); }
+        .panel-heading { font-family: var(--font-heading); font-weight: 800; font-size: 1rem; color: var(--dark); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--bg-body); padding-bottom: 10px;}
+
+        .timeline { display: flex; flex-direction: column; gap: 15px; position: relative; padding-right: 15px; max-height: 300px; overflow-y: auto;}
+        .timeline::before { content: ''; position: absolute; right: 4px; top: 5px; bottom: 5px; width: 2px; background: var(--border); }
+        .timeline-item { position: relative; display: flex; flex-direction: column; gap: 2px; animation: fadeIn 0.3s ease; }
+        .timeline-dot { position: absolute; right: -15px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid white; box-shadow: 0 0 0 1px var(--border); z-index: 2; }
+        .timeline-item.done .timeline-dot { background: var(--success); }
+        .timeline-item.warning .timeline-dot { background: var(--warning); }
+        .timeline-item.danger .timeline-dot { background: var(--danger); }
+        .timeline-date { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+        .timeline-content { font-size: 0.85rem; color: var(--dark); font-weight: 600; }
+
+        .notes-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; max-height: 250px; overflow-y: auto; padding-left: 5px;}
+        .note-card { background: var(--bg-alt); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); border-right: 3px solid var(--secondary); }
+        .note-card.alert { border-right-color: var(--warning); background: var(--warning-soft); border-color: #fde68a; }
+        .note-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+        .note-text { font-size: 0.85rem; color: var(--dark); font-weight: 500; }
+        
+        .add-note-box { display: flex; gap: 10px; }
+        .add-note-box input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.85rem; outline: none; }
+        .add-note-box input:focus { border-color: var(--primary); }
+        .add-note-box button { background: var(--primary); color: white; border: none; padding: 0 15px; border-radius: var(--radius-sm); cursor: pointer; transition: 0.2s; }
+        .add-note-box button:hover { background: var(--primary-hover); }
+
+        /* ================= TAB 2: FINANCE ================= */
+        .fin-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+        .fin-card { background: var(--bg-card); padding: 15px 20px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .fin-card span { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 5px; }
+        .fin-card strong { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; display: block; line-height: 1; }
+        .fin-card.total strong { color: var(--dark); }
+        .fin-card.paid strong { color: var(--success); }
+        .fin-card.remain strong { color: var(--danger); }
+
+        .fin-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start; }
+        
+        .fin-panel { background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .fin-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .fin-panel-title { font-family: var(--font-heading); font-size: 1rem; font-weight: 800; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+
+        .table-responsive { overflow-x: auto; }
+        .fin-table { width: 100%; border-collapse: collapse; text-align: right; }
+        .fin-table th { padding: 10px; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        .fin-table td { padding: 12px 10px; font-size: 0.85rem; color: var(--dark); font-weight: 600; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .fin-table tr:last-child td { border-bottom: none; }
+        
+        .amount-col { font-family: var(--font-heading); font-weight: 800; font-size: 0.95rem; }
+        .amount-col.paid { color: var(--success); }
+        .amount-col.pending { color: var(--danger); }
+        
+        .btn-icon-danger { width: 28px; height: 28px; border-radius: 6px; background: transparent; color: var(--text-muted); border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); font-size: 1.1rem; }
+        .btn-icon-danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+        /* ================= TAB 3: DOCUMENTS ================= */
+        .upload-zone { border: 2px dashed #cbd5e1; border-radius: var(--radius-md); padding: 40px 20px; text-align: center; background: var(--bg-alt); cursor: pointer; transition: var(--transition); margin-bottom: 25px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .upload-zone:hover { border-color: var(--primary); background: var(--primary-soft); }
+        .upload-zone i { font-size: 3rem; color: var(--primary); opacity: 0.8; }
+        .upload-zone p { font-size: 1rem; font-weight: 700; color: var(--text-main); margin: 0; }
+        .upload-zone span { color: var(--primary); text-decoration: underline; font-weight: 600; }
+        
+        .doc-smart-form { background: white; border: 1px solid var(--primary); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px; box-shadow: var(--shadow-md); display: none; animation: fadeIn 0.3s ease; border-right: 4px solid var(--primary); }
+        .doc-smart-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-weight: 800; color: var(--dark); font-family: var(--font-heading); font-size: 1.1rem; }
+        .file-name-preview { background: var(--bg-alt); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px dashed var(--border); font-size: 0.85rem; font-family: monospace; color: var(--text-muted); margin-bottom: 15px; display: inline-block;}
+
+        .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        .doc-card { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); transition: var(--transition); }
+        .doc-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+        .doc-info-wrap { display: flex; align-items: center; gap: 12px; }
+        .doc-icon { width: 45px; height: 45px; border-radius: 10px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .doc-icon.img { background: #e0f2fe; color: #0284c7; }
+        .doc-details { display: flex; flex-direction: column; }
+        .doc-details h4 { font-size: 0.95rem; font-weight: 800; color: var(--dark); margin-bottom: 2px; }
+        .doc-details span { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+        .doc-actions { display: flex; gap: 5px; }
+        .doc-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: white; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); }
+        .doc-btn:hover { background: var(--bg-body); color: var(--primary); }
+        .doc-btn.del:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+        /* ================= TAB 4: SETTINGS / FORMS ================= */
+        .form-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+        .form-section-title { font-size: 0.95rem; font-weight: 800; color: var(--dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+        
+        #edit.tab-pane { padding-bottom: 150px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1;}
+        .form-group.span-full { grid-column: 1 / -1; }
+        .form-group label { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+        
+        .input-clean { width: 100%; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem; transition: var(--transition); color: var(--dark); font-weight: 600; }
+        .input-clean:focus { outline: none; border-color: var(--primary); box-shadow: var(--shadow-focus); }
+        .input-clean:disabled { background: var(--bg-body); color: var(--text-muted); cursor: not-allowed; }
+
+        .custom-dropdown { position: relative; width: 100%; }
+        .dropdown-trigger { cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+        .dropdown-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 9999; overflow-y: auto; display: none; max-height: 200px; padding: 4px; }
+        .dropdown-menu.show { display: block; animation: fadeIn 0.2s ease; }
+        .dropdown-item { padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; color: var(--text-main);}
+        .dropdown-item:hover { background: var(--bg-body); }
+        .dropdown-item.selected { background: var(--primary-soft); color: var(--primary); }
+        .dropdown-item i.ri-check-line { display: none; color: var(--primary); font-size: 1rem; }
+        .dropdown-item.selected i.ri-check-line { display: block; }
+
+        .form-actions { display: flex; justify-content: flex-end; margin-top: 20px; position: relative; z-index: 1;}
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: var(--radius-sm); font-family: var(--font-heading); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .info-note { background: var(--warning-soft); border: 1px solid #fde68a; color: #92400e; padding: 12px 15px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; line-height: 1.5;}
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 20px; left: 20px; background: var(--dark); color: white; padding: 12px 20px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; box-shadow: var(--shadow-lg); transform: translateY(100px); opacity: 0; transition: var(--transition); z-index: 99999; display: flex; align-items: center; gap: 8px; border-right: 4px solid var(--primary);}
+        .toast.success { border-right-color: var(--success); }
+        .toast.error { border-right-color: var(--danger); }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        @media (max-width: 900px) {
+            .profile-top-header { flex-direction: column; align-items: flex-start; padding: 20px; }
+            .user-identity { width: 100%; }
+            .header-actions { align-items: flex-start; width: 100%; margin-top: 10px; }
+            .profile-content { padding: 0; max-height: none; }
+            .tab-pane { padding: 20px; }
+            .overview-grid, .fin-layout, .docs-grid { flex-direction: column; grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-wrapper">
+        <button class="close-btn" title="إغلاق"><i class="ri-close-line"></i></button>
+        
+        <div class="profile-top-header">
+            <div class="user-identity">
+                <div class="avatar-wrap">
+                    <img id="mainProfilePic" src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f1f5f9'/%3E%3Ccircle cx='50' cy='40' r='22' fill='%2364748b'/%3E%3Cpath d='M15 100 C 15 65, 85 65, 85 100' fill='%2364748b'/%3E%3C/svg%3E" alt="Student">
+                    <!-- ربط علامة الكاميرا بـ input مخفي لرفع الصورة -->
+                    <label class="btn-edit-avatar" title="تحديث الصورة" for="profilePicInput"><i class="ri-camera-line"></i></label>
+                    <input type="file" id="profilePicInput" hidden accept="image/*" onchange="updateProfilePic(this)">
+                </div>
+                
+                <div class="user-details">
+                    <div class="user-title-row">
+                        <h2 class="student-name" id="headerName">أحمد محمد علي عبد الرحمن</h2>
+                        <div class="status-dropdown-container">
+                            <span class="status-badge active" id="mainStatusBadge" onclick="toggleStatusMenu(event)">
+                                <i class="ri-checkbox-circle-fill"></i> طالب نشط <i class="ri-arrow-down-s-line"></i>
+                            </span>
+                            <div class="header-status-menu" id="headerStatusMenu">
+                                <div class="header-status-item" onclick="changeAccountStatus('active')">
+                                    <i class="ri-user-follow-fill" style="color: var(--success)"></i> تنشيط الحساب للوصول
+                                </div>
+                                <div class="header-status-item" onclick="changeAccountStatus('blocked')">
+                                    <i class="ri-user-unfollow-fill" style="color: var(--danger)"></i> حظر الحساب نهائياً
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-meta">
+                        <span><i class="ri-fingerprint-line"></i> <span class="id-text" id="headerID">ST-2990101</span></span>
+                        <span><i class="ri-smartphone-line"></i> <span id="headerPhone">01012345678</span></span>
+                        <span><i class="ri-mail-line"></i> <span id="headerEmail">ahmed@student.edu</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="user-actions-row">
+                    <button class="action-btn wa" onclick="window.open('https://wa.me/20' + studentProfile.phone, '_blank')"><i class="ri-whatsapp-line"></i> محادثة</button>
+                    <button class="action-btn msg"><i class="ri-notification-3-line"></i> إشعار</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab(this, 'overview')">نظرة عامة</button>
+                <button class="tab-btn" onclick="switchTab(this, 'finance')">السجل المالي</button>
+                <button class="tab-btn" onclick="switchTab(this, 'documents')">المستندات والأرشيف</button>
+                <button class="tab-btn" onclick="switchTab(this, 'edit')">البيانات والإعدادات</button>
+            </div>
+
+            <!-- Tab 1: Overview -->
+            <div class="tab-pane active" id="overview">
+                
+                <div class="kpi-wrapper">
+                    <div class="kpi-box">
+                        <div class="kpi-label"><i class="ri-medal-line" style="color:var(--primary)"></i> المعدل التراكمي (GPA)</div>
+                        <div class="kpi-value"><span id="overviewGPA">3.8</span> <span style="font-size: 1rem; color: var(--text-muted);">/ 4.0</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="gpaProgress" style="width: 95%; background: var(--primary);"></div></div>
+                        <span class="kpi-subtext" style="margin-top:5px"><i class="ri-arrow-up-line" style="color:var(--success)"></i> النتيجة: <span id="overviewResult">ناجح</span></span>
+                    </div>
+                    
+                    <div class="kpi-box">
+                        <div class="kpi-label"><i class="ri-calendar-check-line" style="color:var(--success)"></i> سجل الحضور</div>
+                        <div class="kpi-value"><span id="overviewAttendance">95</span>%</div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="attProgress" style="width: 95%; background: var(--success);"></div></div>
+                        <span class="kpi-subtext" style="margin-top:5px; color:var(--success)"><i class="ri-checkbox-circle-line"></i> منتظم في الحضور</span>
+                    </div>
+
+                    <div class="kpi-box">
+                        <div class="kpi-label"><i class="ri-wallet-3-line" style="color:var(--warning)"></i> الرسوم المسددة</div>
+                        <div class="kpi-value" id="overview-paid">5,000 <span style="font-size:1rem; color:var(--text-muted);">ج.م</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="overview-progress" style="width: 71%; background: var(--warning);"></div></div>
+                        <span class="kpi-subtext" style="margin-top:5px; color:var(--danger)"><i class="ri-time-line"></i> متبقي: <span id="overview-remain">2,000</span> ج.م</span>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+                    <!-- Timeline -->
+                    <div class="overview-panel">
+                        <div class="panel-heading"><i class="ri-git-commit-line" style="color:var(--primary)"></i> خرائط الأحداث للحساب</div>
+                        <div class="timeline" id="dynamicTimeline">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="overview-panel">
+                        <div class="panel-heading"><i class="ri-sticky-note-line" style="color:var(--warning)"></i> ملاحظات و مذكرات</div>
+                        <div class="notes-list" id="notesList">
+                            <div class="note-card alert">
+                                <div class="note-header"><span>الإدارة المالية</span> <span>منذ يومين</span></div>
+                                <div class="note-text">يرجى تنبيه الطالب بضرورة سداد القسط المتأخر قبل بدء الامتحانات.</div>
+                            </div>
+                            <div class="note-card">
+                                <div class="note-header"><span>شئون الطلاب</span> <span>10 يناير</span></div>
+                                <div class="note-text">تم استلام أصل شهادة الدبلوم وضمها لملف الطالب الورقي.</div>
+                            </div>
+                        </div>
+                        <div class="add-note-box">
+                            <input type="text" id="noteInput" placeholder="اكتب ملاحظة سريعة هنا...">
+                            <button type="button" onclick="addNote()"><i class="ri-send-plane-fill"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Tab 2: Finance -->
+            <div class="tab-pane" id="finance">
+                <div class="fin-summary-grid">
+                    <div class="fin-card total">
+                        <span>المصروف الإجمالي</span>
+                        <strong class="amount"><span id="fin-total">7,000</span> <span style="font-size:0.9rem; font-weight:600; color:var(--text-muted)">ج.م</span></strong>
+                    </div>
+                    <div class="fin-card paid">
+                        <span>الإجمالي المدفوع</span>
+                        <strong class="amount"><span id="fin-paid">5,000</span> <span style="font-size:0.9rem; font-weight:600; color:var(--text-muted)">ج.م</span></strong>
+                    </div>
+                    <div class="fin-card remain">
+                        <span>المبلغ المتبقي</span>
+                        <strong class="amount"><span id="fin-remain">2,000</span> <span style="font-size:0.9rem; font-weight:600; color:var(--text-muted)">ج.م</span></strong>
+                    </div>
+                </div>
+
+                <div class="fin-layout">
+                    <!-- Add Payment -->
+                    <div class="fin-panel">
+                        <div class="fin-panel-header">
+                            <span class="fin-panel-title"><i class="ri-add-circle-fill" style="color:var(--success)"></i> تسجيل دفعة جديدة</span>
+                        </div>
+                        <form id="paymentForm">
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <label>قيمة الدفعة</label>
+                                <input type="number" id="payAmount" class="input-clean" placeholder="0.00" min="1" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <label>التاريخ</label>
+                                <input type="date" id="payDate" class="input-clean" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label>البيان / ملاحظات</label>
+                                <input type="text" id="payNote" class="input-clean" placeholder="مثال: قسط ترم أول" required>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width:100%; justify-content: center; background:var(--success);"><i class="ri-check-line"></i> إضافة السداد</button>
+                        </form>
+                    </div>
+
+                    <!-- Ledger Table -->
+                    <div class="fin-panel">
+                        <div class="fin-panel-header">
+                            <span class="fin-panel-title"><i class="ri-file-list-3-fill" style="color:var(--primary)"></i> السجل المالي</span>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="button" class="action-btn" style="padding: 6px 12px; font-size:0.8rem;" onclick="window.print()"><i class="ri-printer-line" style="color:var(--dark)"></i> طباعة</button>
+                                <button type="button" class="action-btn" style="padding: 6px 12px; font-size:0.8rem;" onclick="exportFinanceToCSV()"><i class="ri-file-excel-2-line" style="color:var(--success)"></i> تصدير</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="fin-table">
+                                <thead>
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>البيان</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                        <th style="text-align: center;">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="finTableBody">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Documents -->
+            <div class="tab-pane" id="documents">
+                <div class="section-header">
+                    <h3 class="section-title"><i class="ri-folder-open-line"></i> الأرشيف والمستندات</h3>
+                </div>
+
+                <div id="docUploadSection" class="upload-zone" onclick="document.getElementById('docUpload').click()">
+                    <i class="ri-cloud-upload-line"></i>
+                    <p>اسحب وأفلت الملفات هنا أو <span>استعرض من جهازك</span></p>
+                    <input type="file" hidden id="docUpload" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+                </div>
+
+                <div id="docDetailsForm" class="doc-smart-form">
+                    <div class="doc-smart-header">
+                        <i class="ri-file-edit-fill"></i> إكمال بيانات المستند المرفوع
+                    </div>
+                    <div class="file-name-preview" id="selectedFileName">filename.pdf</div>
+                    
+                    <div class="form-grid" style="margin-bottom: 20px;">
+                        <div class="form-group span-full">
+                            <label>نوع المستند المرفق <span style="color:var(--danger)">*</span></label>
+                            <select id="docTypeSelect" class="input-clean" onchange="checkDocType(this)">
+                                <option value="" disabled selected>-- حدد نوع المستند --</option>
+                                <option value="صورة الرقم القومي">صورة الرقم القومي</option>
+                                <option value="أصل المؤهل الدراسي">أصل المؤهل الدراسي</option>
+                                <option value="إيصال سداد مصروفات">إيصال سداد مصروفات</option>
+                                <option value="شهادة ميلاد">شهادة ميلاد</option>
+                                <option value="custom">أخرى (كتابة يدوية)...</option>
+                            </select>
+                        </div>
+                        <div class="form-group span-full" id="customDocInputWrapper" style="display: none;">
+                            <label>اسم المستند <span style="color:var(--danger)">*</span></label>
+                            <input type="text" id="customDocName" class="input-clean" placeholder="اكتب اسم المستند هنا...">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-primary" onclick="confirmDocUpload()"><i class="ri-save-3-line"></i> حفظ في الأرشيف</button>
+                        <button type="button" class="btn-outline" onclick="cancelDocUpload()"><i class="ri-close-line"></i> إلغاء</button>
+                    </div>
+                </div>
+
+                <div class="docs-grid" id="docsGrid">
+                    <div class="doc-card">
+                        <div class="doc-info-wrap">
+                            <div class="doc-icon"><i class="ri-file-pdf-2-fill"></i></div>
+                            <div class="doc-details">
+                                <h4>صورة الرقم القومي</h4>
+                                <span>تم الرفع: 01 سبتمبر 2023 - 1.2MB</span>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="doc-btn" title="تحميل"><i class="ri-download-2-line"></i></button>
+                            <button class="doc-btn del" title="حذف" onclick="deleteDoc(this)"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-info-wrap">
+                            <div class="doc-icon img"><i class="ri-image-2-fill"></i></div>
+                            <div class="doc-details">
+                                <h4>أصل المؤهل الدراسي</h4>
+                                <span>تم الرفع: 02 سبتمبر 2023 - 3.5MB</span>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="doc-btn" title="تحميل"><i class="ri-download-2-line"></i></button>
+                            <button class="doc-btn del" title="حذف" onclick="deleteDoc(this)"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Settings -->
+            <div class="tab-pane" id="edit">
+                
+                <div class="form-section">
+                    <div class="form-section-title"><i class="ri-profile-line"></i> البيانات الشخصية</div>
+                    <form id="personalForm">
+                        <div class="form-grid">
+                            <div class="form-group span-full"><label>الاسم الرباعي</label><input type="text" id="editName" class="input-clean"></div>
+                            <div class="form-group"><label>الرقم القومي (لا يمكن تعديله)</label><input type="text" id="editID" class="input-clean" disabled></div>
+                            <div class="form-group"><label>تاريخ الميلاد</label><input type="date" id="editDOB" class="input-clean"></div>
+                            <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="editPhone" class="input-clean"></div>
+                            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="editEmail" class="input-clean"></div>
+                            <div class="form-group">
+                                <label>المحافظة / الدولة <span style="color:var(--danger)">*</span></label>
+                                <div class="custom-dropdown" id="profRegionBox">
+                                    <div class="input-clean dropdown-trigger" id="profRegionDisplay">القاهرة <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="profRegionValue" value="القاهرة">
+                                    <div class="dropdown-menu" id="profRegionMenu"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>العنوان التفصيلي <span style="color:var(--danger)">*</span></label>
+                                <input type="text" id="editAddress" class="input-clean" required>
+                            </div>
+                        </div>
+                        <div class="form-actions"><button type="button" class="btn-primary" onclick="savePersonalData()"><i class="ri-save-3-line"></i> حفظ البيانات الشخصية</button></div>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title"><i class="ri-book-open-line"></i> السجل الأكاديمي</div>
+                    <form>
+                        <div class="form-grid">
+                            <div class="form-group span-full"><label>التخصص الأكاديمي</label><input type="text" id="editMajor" class="input-clean"></div>
+                            
+                            <div class="form-group">
+                                <label>المسار</label>
+                                <div class="custom-dropdown" id="pathBox">
+                                    <div class="input-clean dropdown-trigger" id="pathDisplay">استكمال <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="pathValue" value="استكمال">
+                                    <div class="dropdown-menu" id="pathMenu"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>الترم الدراسي</label>
+                                <div class="custom-dropdown" id="termBox">
+                                    <div class="input-clean dropdown-trigger" id="termDisplay">ترم ثالث <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="termValue" value="ترم ثالث">
+                                    <div class="dropdown-menu" id="termMenu"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>الموقف التجنيدي</label>
+                                <div class="custom-dropdown" id="milBox">
+                                    <div class="input-clean dropdown-trigger" id="milDisplay">طالب (مؤجل) <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="milValue" value="طالب (مؤجل)">
+                                    <div class="dropdown-menu" id="milMenu"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>الحالة الأكاديمية</label>
+                                <div class="custom-dropdown" id="statusBox">
+                                    <div class="input-clean dropdown-trigger" id="statusDisplay">نشط <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="statusValue" value="نشط">
+                                    <div class="dropdown-menu" id="statusMenu"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>النتيجة</label>
+                                <div class="custom-dropdown" id="resultBox">
+                                    <div class="input-clean dropdown-trigger" id="resultDisplay">ناجح <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="resultValue" value="ناجح">
+                                    <div class="dropdown-menu" id="resultMenu"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>الحالة المالية (عام)</label>
+                                <div class="custom-dropdown" id="financeStatusBox">
+                                    <div class="input-clean dropdown-trigger" id="financeStatusDisplay">مسدد <i class="ri-arrow-down-s-line"></i></div>
+                                    <input type="hidden" id="financeStatusValue" value="مسدد">
+                                    <div class="dropdown-menu" id="financeStatusMenu"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-actions"><button type="button" class="btn-primary" onclick="saveAcademicData()"><i class="ri-save-3-line"></i> تحديث السجل الأكاديمي</button></div>
+                    </form>
+                </div>
+
+                <div class="form-section" style="margin-bottom: 0;">
+                    <div class="form-section-title"><i class="ri-shield-keyhole-line"></i> بيانات الدخول للحساب</div>
+                    
+                    <p class="info-note" style="margin-bottom: 20px; padding: 12px; background: var(--warning-soft); border-radius: var(--radius-sm); border: 1px solid #fde68a; color: #92400e; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                        <i class="ri-information-fill" style="font-size: 1.2rem;"></i>
+                        ملاحظة: حظر الحساب من القائمة العلوية سيمنع الطالب من الدخول إلى المنصة نهائياً، إلا في حالة تنشيطه مرة أخرى.
+                    </p>
+                    
+                    <form>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>اسم المستخدم (ID)</label>
+                                <input type="text" class="input-clean" value="ST-2990101" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>تعيين كلمة مرور جديدة</label>
+                                <input type="password" class="input-clean" placeholder="اتركه فارغاً إن لم ترد التغيير">
+                            </div>
+                        </div>
+                        <div class="form-actions"><button type="button" class="btn-primary" style="background:var(--dark)" onclick="showToastMsg('تم تغيير كلمة المرور بنجاح', 'success'); addTimelineEvent('تم تحديث كلمة المرور للحساب.', 'done');"><i class="ri-lock-password-line"></i> تغيير كلمة المرور</button></div>
+                    </form>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="toast"><i class="ri-checkbox-circle-fill" id="toast-icon"></i> <span id="toast-text">رسالة</span></div>
+
+    <script>
+        // --- 0. Profile Pic Upload ---
+        function updateProfilePic(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newImgSrc = e.target.result;
+                    // تحديث الصورة في الرأس
+                    document.getElementById('mainProfilePic').src = newImgSrc;
+                    
+                    showToastMsg('تم تحديث الصورة الشخصية بنجاح', 'success');
+                    addTimelineEvent('تم تحديث الصورة الشخصية للطالب.', 'done');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // --- 0. Data Binding (State Management) ---
+        let studentProfile = {
+            name: "أحمد محمد علي عبد الرحمن",
+            id: "ST-2990101",
+            phone: "01012345678",
+            email: "ahmed@student.edu",
+            dob: "1999-01-01",
+            region: "القاهرة",
+            address: "مدينة نصر - ش عباس العقاد",
+            major: "تكنولوجيا المعلومات والذكاء الاصطناعي",
+            path: "استكمال",
+            term: "ترم ثالث",
+            military: "طالب (مؤجل)",
+            result: "ناجح",
+            academicStatus: "نشط",
+            financeStatus: "مسدد",
+            gpa: 3.8,
+            attendance: 95
+        };
+
+        function updateUIFromData() {
+            // Header
+            document.getElementById('headerName').innerText = studentProfile.name;
+            document.getElementById('headerID').innerText = studentProfile.id;
+            document.getElementById('headerPhone').innerText = studentProfile.phone;
+            document.getElementById('headerEmail').innerText = studentProfile.email;
+
+            // Overview KPIs
+            document.getElementById('overviewGPA').innerText = studentProfile.gpa;
+            document.getElementById('gpaProgress').style.width = `${(studentProfile.gpa / 4.0) * 100}%`;
+            document.getElementById('overviewResult').innerText = studentProfile.result;
+            
+            document.getElementById('overviewAttendance').innerText = studentProfile.attendance;
+            document.getElementById('attProgress').style.width = `${studentProfile.attendance}%`;
+
+            // Settings Fields (Populate)
+            document.getElementById('editName').value = studentProfile.name;
+            document.getElementById('editID').value = studentProfile.id;
+            document.getElementById('editDOB').value = studentProfile.dob;
+            document.getElementById('editPhone').value = studentProfile.phone;
+            document.getElementById('editEmail').value = studentProfile.email;
+            document.getElementById('editAddress').value = studentProfile.address;
+            document.getElementById('editMajor').value = studentProfile.major;
+
+            // Update Dropdowns display
+            document.getElementById('profRegionDisplay').innerHTML = `${studentProfile.region} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('profRegionValue').value = studentProfile.region;
+            
+            document.getElementById('pathDisplay').innerHTML = `${studentProfile.path} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('pathValue').value = studentProfile.path;
+
+            document.getElementById('termDisplay').innerHTML = `${studentProfile.term} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('termValue').value = studentProfile.term;
+
+            document.getElementById('milDisplay').innerHTML = `${studentProfile.military} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('milValue').value = studentProfile.military;
+
+            document.getElementById('statusDisplay').innerHTML = `${studentProfile.academicStatus} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('statusValue').value = studentProfile.academicStatus;
+
+            document.getElementById('resultDisplay').innerHTML = `${studentProfile.result} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('resultValue').value = studentProfile.result;
+
+            document.getElementById('financeStatusDisplay').innerHTML = `${studentProfile.financeStatus} <i class="ri-arrow-down-s-line"></i>`;
+            document.getElementById('financeStatusValue').value = studentProfile.financeStatus;
+        }
+
+        function savePersonalData() {
+            studentProfile.name = document.getElementById('editName').value;
+            studentProfile.dob = document.getElementById('editDOB').value;
+            studentProfile.phone = document.getElementById('editPhone').value;
+            studentProfile.email = document.getElementById('editEmail').value;
+            studentProfile.region = document.getElementById('profRegionValue').value;
+            studentProfile.address = document.getElementById('editAddress').value;
+            
+            updateUIFromData();
+            showToastMsg('تم حفظ البيانات الشخصية', 'success'); 
+            addTimelineEvent('تم تحديث البيانات الشخصية للطالب.', 'done');
+        }
+
+        function saveAcademicData() {
+            studentProfile.major = document.getElementById('editMajor').value;
+            studentProfile.path = document.getElementById('pathValue').value;
+            studentProfile.term = document.getElementById('termValue').value;
+            studentProfile.military = document.getElementById('milValue').value;
+            studentProfile.academicStatus = document.getElementById('statusValue').value;
+            studentProfile.result = document.getElementById('resultValue').value;
+            studentProfile.financeStatus = document.getElementById('financeStatusValue').value;
+            
+            updateUIFromData();
+            showToastMsg('تم تحديث السجل الأكاديمي', 'success'); 
+            addTimelineEvent('تم تعديل بيانات السجل الأكاديمي.', 'done');
+        }
+
+        // --- 1. Tab Switching Logic ---
+        function switchTab(btn, tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // --- 2. Custom Dropdown Logic ---
+        function setupDropdown(boxId, displayId, hiddenId, menuId, options) {
+            const box = document.getElementById(boxId);
+            const menu = document.getElementById(menuId);
+            const display = document.getElementById(displayId);
+            const hidden = document.getElementById(hiddenId);
+            
+            if (!box || !menu || !display || !hidden) return; 
+            
+            menu.innerHTML = options.map(o => `<div class="dropdown-item ${o === hidden.value ? 'selected' : ''}" data-val="${o}"><span>${o}</span><i class="ri-check-line"></i></div>`).join('');
+            
+            box.onclick = (e) => {
+                e.stopPropagation();
+                const isOpening = !box.classList.contains('open');
+                
+                document.querySelectorAll('.custom-dropdown').forEach(d => { 
+                    d.classList.remove('open'); 
+                    const m = d.querySelector('.dropdown-menu');
+                    if(m) m.classList.remove('show');
+                    if(d.closest('.form-group')) d.closest('.form-group').style.zIndex = "1";
+                });
+                
+                if(isOpening) {
+                    box.classList.add('open');
+                    if(box.closest('.form-group')) box.closest('.form-group').style.zIndex = "9999"; 
+                    menu.classList.add('show');
+                }
+            };
+
+            menu.onclick = (e) => {
+                const item = e.target.closest('.dropdown-item');
+                if(item) {
+                    const val = item.dataset.val;
+                    display.innerHTML = `${val} <i class="ri-arrow-down-s-line"></i>`;
+                    hidden.value = val;
+                    menu.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
+                    item.classList.add('selected');
+                }
+            };
+        }
+
+        const PROVINCES = {"01":"القاهرة","02":"الإسكندرية","03":"بورسعيد","04":"السويس","11":"دمياط","12":"الدقهلية","13":"الشرقية","14":"القليوبية","15":"كفر الشيخ","16":"الغربية","17":"المنوفية","18":"البحيرة","19":"الإسماعيلية","21":"الجيزة","22":"بني سويف","23":"الفيوم","24":"المنيا","25":"أسيوط","26":"سوهاج","27":"قنا","28":"أسوان","29":"الأقصر","31":"البحر الأحمر","32":"الوادي الجديد","33":"مطروح","34":"شمال سيناء","35":"جنوب سيناء","88":"خارج الجمهورية"};
+        const REG_LIST = Object.values(PROVINCES).sort((a,b) => a.localeCompare(b,'ar'));
+
+        // Init Dropdowns
+        setupDropdown('profRegionBox', 'profRegionDisplay', 'profRegionValue', 'profRegionMenu', REG_LIST);
+        setupDropdown('pathBox', 'pathDisplay', 'pathValue', 'pathMenu', ['تأهيلي', 'استكمال']);
+        setupDropdown('termBox', 'termDisplay', 'termValue', 'termMenu', ['ترم أول', 'ترم ثاني', 'ترم ثالث', 'ترم رابع']);
+        setupDropdown('milBox', 'milDisplay', 'milValue', 'milMenu', ['أدى الخدمة', 'طالب (مؤجل)', 'معافى نهائي']);
+        setupDropdown('statusBox', 'statusDisplay', 'statusValue', 'statusMenu', ['نشط', 'مجمد', 'خريج']);
+        setupDropdown('resultBox', 'resultDisplay', 'resultValue', 'resultMenu', ['ناجح', 'راسب', 'لم يحدد']);
+        setupDropdown('financeStatusBox', 'financeStatusDisplay', 'financeStatusValue', 'financeStatusMenu', ['مسدد', 'متأخر', 'لم يحدد']);
+
+        // --- 3. Header Status Logic ---
+        function toggleStatusMenu(e) {
+            e.stopPropagation();
+            document.getElementById('headerStatusMenu').classList.toggle('show');
+        }
+
+        function changeAccountStatus(status) {
+            const badge = document.getElementById('mainStatusBadge');
+            const menu = document.getElementById('headerStatusMenu');
+            
+            if(status === 'active') {
+                badge.className = 'status-badge active';
+                badge.innerHTML = '<i class="ri-checkbox-circle-fill"></i> طالب نشط <i class="ri-arrow-down-s-line"></i>';
+                addTimelineEvent('تم تنشيط حساب الطالب والسماح بالوصول.', 'done');
+                showToastMsg('تم تنشيط الحساب بنجاح', 'success');
+            } else {
+                badge.className = 'status-badge blocked';
+                badge.innerHTML = '<i class="ri-close-circle-fill"></i> حساب محظور <i class="ri-arrow-down-s-line"></i>';
+                addTimelineEvent('تم حظر حساب الطالب (إيقاف الدخول للمنصة).', 'danger');
+                showToastMsg('تم حظر الحساب بنجاح', 'error');
+            }
+            menu.classList.remove('show');
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.custom-dropdown').forEach(d => {
+                d.classList.remove('open');
+                const m = d.querySelector('.dropdown-menu');
+                if(m) m.classList.remove('show');
+                if(d.closest('.form-group')) d.closest('.form-group').style.zIndex = "1";
+            });
+            const headerMenu = document.getElementById('headerStatusMenu');
+            if(headerMenu) headerMenu.classList.remove('show');
+        });
+
+        // --- 4. Finance Logic & Export ---
+        let financeData = {
+            totalFees: 7000,
+            payments: [ { id: 1, date: '2023-09-01', note: 'الدفعة الأولى (رسوم التسجيل)', amount: 5000, status: 'paid' } ],
+            debts: [ { id: 2, date: '2024-02-15', note: 'قسط الترم الثاني', amount: 2000, status: 'pending' } ]
+        };
+
+        function formatMoney(num) { return new Intl.NumberFormat('en-US').format(num); }
+
+        function renderFinance() {
+            const tableBody = document.getElementById('finTableBody');
+            tableBody.innerHTML = '';
+            let totalPaid = 0; let totalDebt = 0;
+
+            financeData.payments.forEach(p => {
+                totalPaid += p.amount;
+                const dateObj = new Date(p.date);
+                const formattedDate = dateObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        <td>${p.note}</td>
+                        <td class="amount-col paid">${formatMoney(p.amount)} ج.م</td>
+                        <td><span class="status-tag paid"><i class="ri-check-line"></i> مسدد</span></td>
+                        <td style="text-align: center;"><button type="button" class="btn-icon-danger" onclick="deleteRecord('payment', ${p.id})" title="حذف القيد"><i class="ri-delete-bin-line"></i></button></td>
+                    </tr>
+                `;
+            });
+
+            financeData.debts.forEach(d => {
+                totalDebt += d.amount;
+                const dateObj = new Date(d.date);
+                const formattedDate = dateObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        <td>${d.note}</td>
+                        <td class="amount-col pending">${formatMoney(d.amount)} ج.م</td>
+                        <td><span class="status-tag pending"><i class="ri-time-line"></i> مستحق</span></td>
+                        <td style="text-align: center;"><button type="button" class="btn-icon-danger" onclick="deleteRecord('debt', ${d.id})" title="حذف القيد"><i class="ri-delete-bin-line"></i></button></td>
+                    </tr>
+                `;
+            });
+
+            financeData.totalFees = totalPaid + totalDebt;
+            const percentage = financeData.totalFees > 0 ? Math.round((totalPaid / financeData.totalFees) * 100) : 0;
+
+            document.getElementById('fin-total').innerText = formatMoney(financeData.totalFees);
+            document.getElementById('fin-paid').innerText = formatMoney(totalPaid);
+            document.getElementById('fin-remain').innerText = formatMoney(totalDebt);
+
+            document.getElementById('overview-paid').innerHTML = `${formatMoney(totalPaid)} <span style="font-size:1rem; color:var(--text-muted);">/ ${formatMoney(financeData.totalFees)}</span>`;
+            document.getElementById('overview-remain').innerText = formatMoney(totalDebt);
+            document.getElementById('overview-progress').style.width = `${percentage}%`;
+            
+            if(percentage === 100) document.getElementById('overview-progress').style.background = 'var(--success)';
+            else document.getElementById('overview-progress').style.background = 'var(--warning)';
+        }
+
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('payAmount').value);
+            const date = document.getElementById('payDate').value;
+            const note = document.getElementById('payNote').value;
+
+            if(financeData.debts.length > 0 && amount === financeData.debts[0].amount) financeData.debts.shift();
+
+            financeData.payments.unshift({ id: Date.now(), date: date, note: note, amount: amount, status: 'paid' });
+            this.reset();
+            document.getElementById('payDate').valueAsDate = new Date();
+            renderFinance();
+            addTimelineEvent(`تم سداد مبلغ ${formatMoney(amount)} ج.م (${note})`, 'done');
+            showToastMsg('تم إضافة السداد بنجاح', 'success');
+        });
+
+        function deleteRecord(type, id) {
+            if(confirm('هل أنت متأكد من حذف هذا القيد المالي؟')) {
+                let deletedNote = '';
+                if(type === 'payment') {
+                    const item = financeData.payments.find(p => p.id === id);
+                    if(item) deletedNote = item.note;
+                    financeData.payments = financeData.payments.filter(p => p.id !== id);
+                } else {
+                    const item = financeData.debts.find(d => d.id === id);
+                    if(item) deletedNote = item.note;
+                    financeData.debts = financeData.debts.filter(d => d.id !== id);
+                }
+                renderFinance();
+                addTimelineEvent(`تم حذف قيد مالي (${deletedNote})`, 'warning');
+                showToastMsg('تم حذف القيد', 'success');
+            }
+        }
+
+        function exportFinanceToCSV() {
+            if (financeData.payments.length === 0 && financeData.debts.length === 0) {
+                showToastMsg('لا توجد بيانات للتصدير', 'error'); return;
+            }
+            let csvContent = "\uFEFF"; 
+            csvContent += "التاريخ,البيان,المبلغ,الحالة\n";
+            
+            financeData.payments.forEach(p => { csvContent += `${p.date},"${p.note}",${p.amount},مسدد\n`; });
+            financeData.debts.forEach(d => { csvContent += `${d.date},"${d.note}",${d.amount},مستحق\n`; });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `سجل_مدفوعات_${studentProfile.name.replace(/ /g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToastMsg('تم تنزيل التقرير المالي بنجاح', 'success');
+        }
+
+        // --- 5. Timeline Logic ---
+        let timelineData = [
+            { id: 1, date: '2023-09-01', text: 'تم تسجيل الطالب ودفع رسوم الالتحاق.', type: 'done' },
+            { id: 2, date: '2024-01-10', text: 'تم تحديث السجل الأكاديمي (نتيجة الترم الأول).', type: 'done' },
+            { id: 3, date: '2024-02-15', text: 'تم استحقاق قسط الترم الثاني (2000 ج.م).', type: 'warning' }
+        ];
+
+        function renderTimeline() {
+            const container = document.getElementById('dynamicTimeline');
+            container.innerHTML = '';
+            const sortedEvents = [...timelineData].sort((a, b) => b.id - a.id);
+            sortedEvents.forEach(event => {
+                const dateObj = new Date(event.date);
+                const formattedDate = dateObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                container.innerHTML += `
+                    <div class="timeline-item ${event.type}">
+                        <div class="timeline-dot"></div>
+                        <span class="timeline-date">${formattedDate}</span>
+                        <div class="timeline-content">${event.text}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function addTimelineEvent(text, type = 'done') {
+            timelineData.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], text: text, type: type });
+            renderTimeline();
+        }
+
+        // --- 6. Notes Logic ---
+        function addNote() {
+            const input = document.getElementById('noteInput');
+            const val = input.value.trim();
+            if(val) {
+                const list = document.getElementById('notesList');
+                const noteHtml = `
+                    <div class="note-card" style="animation: fadeIn 0.3s ease;">
+                        <div class="note-header"><span>الإدارة</span> <span>الآن</span></div>
+                        <div class="note-text">${val}</div>
+                    </div>
+                `;
+                list.insertAdjacentHTML('afterbegin', noteHtml);
+                input.value = '';
+                showToastMsg('تم إضافة الملاحظة', 'success');
+            }
+        }
+
+        // --- 7. Smart Document Upload Logic ---
+        let pendingFile = null;
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            pendingFile = file;
+            document.getElementById('selectedFileName').innerText = file.name;
+            document.getElementById('docUploadSection').style.display = 'none';
+            document.getElementById('docDetailsForm').style.display = 'block';
+            document.getElementById('docTypeSelect').value = '';
+            document.getElementById('customDocInputWrapper').style.display = 'none';
+            document.getElementById('customDocName').value = '';
+        }
+
+        function checkDocType(selectObj) {
+            const customWrapper = document.getElementById('customDocInputWrapper');
+            if(selectObj.value === 'custom') customWrapper.style.display = 'flex';
+            else customWrapper.style.display = 'none';
+        }
+
+        function cancelDocUpload() {
+            pendingFile = null;
+            document.getElementById('docUpload').value = '';
+            document.getElementById('docDetailsForm').style.display = 'none';
+            document.getElementById('docUploadSection').style.display = 'flex';
+        }
+
+        function confirmDocUpload() {
+            let docType = document.getElementById('docTypeSelect').value;
+            if(!docType) { showToastMsg('يرجى تحديد نوع المستند', 'error'); return; }
+            if(docType === 'custom') {
+                docType = document.getElementById('customDocName').value.trim();
+                if(!docType) { showToastMsg('يرجى كتابة اسم المستند', 'error'); return; }
+            }
+            const sizeInMB = (pendingFile.size / 1024 / 1024).toFixed(2);
+            const date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+            const isImage = pendingFile.type.startsWith('image/');
+            const iconClass = isImage ? 'img' : '';
+            const iconName = isImage ? 'ri-image-2-fill' : 'ri-file-pdf-2-fill';
+            const newCardHTML = `
+                <div class="doc-card" style="animation: fadeIn 0.3s ease;">
+                    <div class="doc-info-wrap">
+                        <div class="doc-icon ${iconClass}"><i class="${iconName}"></i></div>
+                        <div class="doc-details">
+                            <h4>${docType}</h4>
+                            <span>تم الرفع: ${date} - ${sizeInMB}MB</span>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="doc-btn" title="تحميل"><i class="ri-download-2-line"></i></button>
+                        <button class="doc-btn del" title="حذف" onclick="deleteDoc(this)"><i class="ri-delete-bin-line"></i></button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('docsGrid').insertAdjacentHTML('afterbegin', newCardHTML);
+            showToastMsg('تم حفظ المستند في الأرشيف', 'success');
+            addTimelineEvent(`تم إرفاق مستند جديد لملف الطالب: (${docType})`, 'done');
+            cancelDocUpload(); 
+        }
+
+        function deleteDoc(btn) {
+            if(confirm('هل أنت متأكد من حذف هذا المستند نهائياً؟')) {
+                btn.closest('.doc-card').style.display = 'none';
+                showToastMsg('تم حذف المستند بنجاح', 'success');
+                addTimelineEvent('تم حذف مستند من الأرشيف.', 'warning');
+            }
+        }
+
+        function showToastMsg(text, type = 'error') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = text;
+            const icon = document.getElementById('toast-icon');
+            
+            if(type === 'success') {
+                toast.className = 'toast success show';
+                icon.className = 'ri-checkbox-circle-fill';
+                icon.style.color = 'var(--success)';
+            } else {
+                toast.className = 'toast error show';
+                icon.className = 'ri-error-warning-fill';
+                icon.style.color = 'var(--danger)';
+            }
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // Initial Render
+        window.onload = () => {
+            updateUIFromData();
+            renderFinance();
+            renderTimeline();
+            document.getElementById('payDate').valueAsDate = new Date();
+        };
+    </script>
+</body>
+</html>
