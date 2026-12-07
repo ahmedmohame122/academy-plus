@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<!-- Academy Plus - Notifications. Source pen: https://codepen.io/Ahmed-m-Fawzy/pen/zxBGJgm -->
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإشعارات الشامل - أكاديمي بلس</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CSS Styles (التصميم)
+           ========================================= */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f4f6f8;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        /* حاوية الإشعارات */
+        #toast-box {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 999999;
+            pointer-events: none;
+        }
+
+        /* تصميم الكارت */
+        .toast {
+            pointer-events: auto;
+            width: 380px;
+            max-width: 90vw;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            
+            /* حركة الدخول */
+            opacity: 0; 
+            transform: translateY(40px) scale(0.95);
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* === الثيمات والألوان (Themes) === */
+        
+        /* 1. Success (نجاح) */
+        .toast.success { border-left: 4px solid #22C55E; }
+        .toast.success .toast-icon { background: rgba(34, 197, 94, 0.1); color: #22C55E; }
+
+        /* 2. Error (خطأ) */
+        .toast.error { border-left: 4px solid #FF5630; }
+        .toast.error .toast-icon { background: rgba(255, 86, 48, 0.1); color: #FF5630; }
+
+        /* 3. Warning (تنبيه) */
+        .toast.warning { border-left: 4px solid #FFAB00; }
+        .toast.warning .toast-icon { background: rgba(255, 171, 0, 0.1); color: #FFAB00; }
+
+        /* 4. Info (معلومة) */
+        .toast.info { border-left: 4px solid #00B8D9; }
+        .toast.info .toast-icon { background: rgba(0, 184, 217, 0.1); color: #00B8D9; }
+
+        /* 5. Loading (تحميل) */
+        .toast.loading { border-left: 4px solid #2196F3; }
+        .toast.loading .toast-icon { background: rgba(33, 150, 243, 0.1); color: #2196F3; }
+
+        /* تفاصيل المحتوى */
+        .toast-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .toast-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #212B36;
+            line-height: 1.2;
+        }
+
+        .toast-message {
+            font-size: 0.85rem;
+            color: #637381;
+            line-height: 1.4;
+        }
+
+        /* زر الإغلاق وزر الإجراء */
+        .toast-close {
+            cursor: pointer;
+            color: #919EAB;
+            padding: 4px;
+            border-radius: 50%;
+            transition: 0.2s;
+            margin-top: 2px;
+        }
+        .toast-close:hover { background: rgba(0,0,0,0.05); color: #333; }
+
+        .toast-action {
+            margin-top: 8px;
+            align-self: flex-start;
+            background: #212B36;
+            color: #fff;
+            border: none;
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .toast-action:hover { background: #454F5B; }
+
+        /* شريط التقدم */
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 100%;
+            background: transparent;
+        }
+        .toast-progress::after {
+            content: '';
+            display: block;
+            height: 100%;
+            width: 100%;
+            background-color: currentColor;
+            opacity: 0.3;
+            animation: progressAnime 5s linear forwards;
+        }
+        /* إخفاء الشريط في حالة التحميل */
+        .toast.loading .toast-progress { display: none; }
+
+        /* الأنيميشن */
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes fadeOutDown { to { opacity: 0; transform: translateY(20px) scale(0.95); } }
+        @keyframes progressAnime { to { width: 0%; } }
+        
+        /* حركة الهز (Anti-Spam) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-6px); }
+            30%, 60%, 90% { transform: translateX(6px); }
+        }
+        .toast.shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+        /* تنسيق حاوية الأزرار للتجربة */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            max-width: 600px;
+            text-align: center;
+        }
+        .btn-test {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: transform 0.2s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-test:hover { transform: translateY(-2px); opacity: 0.9; }
+        
+        /* ألوان أزرار التجربة */
+        .btn-success { background: #E9FCD4; color: #229A16; }
+        .btn-error { background: #FFE7D9; color: #B72136; }
+        .btn-warning { background: #FFF7CD; color: #B78103; }
+        .btn-info { background: #D0F2FF; color: #0C53B7; }
+        .btn-loading { background: #F4F6F8; color: #637381; grid-column: span 2; }
+        .btn-undo { background: #212B36; color: #fff; }
+
+        h2 { margin-bottom: 20px; color: #333; grid-column: span 3; }
+    </style>
+</head>
+<body>
+
+    <div class="buttons-grid">
+        <h2>لوحة اختبار الإشعارات</h2>
+        
+        <button class="btn-test btn-success" onclick="showToast('تم الحفظ', 'تم تحديث البيانات بنجاح', 'success')">
+            <i class="fa-solid fa-check"></i> نجاح
+        </button>
+        
+        <button class="btn-test btn-error" onclick="showToast('خطأ', 'فشل الاتصال بالخادم', 'error')">
+            <i class="fa-solid fa-xmark"></i> خطأ
+        </button>
+
+        <button class="btn-test btn-warning" onclick="showToast('تنبيه هام', 'كلمة المرور ضعيفة جداً', 'warning')">
+            <i class="fa-solid fa-triangle-exclamation"></i> تنبيه
+        </button>
+
+        <button class="btn-test btn-info" onclick="showToast('تحديث', 'تم إطلاق ميزة جديدة', 'info')">
+            <i class="fa-solid fa-circle-info"></i> معلومة
+        </button>
+
+        <button class="btn-test btn-undo" onclick="testUndoAction()">
+            <i class="fa-solid fa-rotate-left"></i> تجربة التراجع
+        </button>
+
+        <button class="btn-test btn-loading" onclick="testLoadingProcess()">
+            <i class="fa-solid fa-spinner"></i> تجربة التحميل الكاملة
+        </button>
+    </div>
+
+    <div id="toast-box"></div>
+
+    <script>
+        /* =========================================
+           JavaScript Logic (المنطق البرمجي)
+           ========================================= */
+
+        const toastBox = document.getElementById('toast-box');
+
+        /**
+         * دالة إظهار الإشعار الرئيسية
+         */
+        function showToast(title, msg = '', type = 'success', action = null) {
+            
+            // 1. منع التكرار (Anti-Spam)
+            const existingToasts = Array.from(toastBox.children);
+            const duplicate = existingToasts.find(t => {
+                const currentTitle = t.querySelector('.toast-title')?.textContent;
+                const currentMsg = t.querySelector('.toast-message')?.textContent || '';
+                return currentTitle === title && currentMsg === msg;
+            });
+
+            if (duplicate) {
+                duplicate.classList.remove('shake');
+                void duplicate.offsetWidth; // Trigger Reflow
+                duplicate.classList.add('shake');
+                return;
+            }
+
+            // 2. إدارة العدد (3 كحد أقصى)
+            if (toastBox.childElementCount >= 3) {
+                toastBox.firstElementChild.remove();
+            }
+
+            // 3. إعداد الثيمات (الأيقونات والألوان)
+            let iconClass = 'fa-check';
+            let themeColor = '#22C55E';
+
+            if (type === 'error') { iconClass = 'fa-xmark'; themeColor = '#FF5630'; }
+            if (type === 'warning') { iconClass = 'fa-triangle-exclamation'; themeColor = '#FFAB00'; }
+            if (type === 'info') { iconClass = 'fa-circle-info'; themeColor = '#00B8D9'; }
+            if (type === 'loading') { iconClass = 'fa-spinner fa-spin'; themeColor = '#2196F3'; }
+
+            // 4. إنشاء العنصر
+            const toast = document.createElement('div');
+            toast.classList.add('toast', type);
+
+            // اتجاه اللغة
+            const isEnglish = /^[A-Za-z]/.test(title);
+            toast.style.direction = isEnglish ? 'ltr' : 'rtl';
+            toast.style.textAlign = isEnglish ? 'left' : 'right';
+
+            // زر الإجراء (اختياري)
+            let actionBtnHtml = '';
+            let btnId = 'btn-' + Date.now();
+            if (action) {
+                actionBtnHtml = `<button id="${btnId}" class="toast-action">${action.text}</button>`;
+            }
+
+            // الهيكل الداخلي
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="fa-solid ${iconClass}"></i></div>
+                <div class="toast-details">
+                    <div class="toast-title">${title}</div>
+                    ${msg ? `<div class="toast-message">${msg}</div>` : ''} 
+                    ${actionBtnHtml}
+                </div>
+                <div class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </div>
+                <div class="toast-progress" style="color: ${themeColor}"></div>
+            `;
+
+            toastBox.appendChild(toast);
+
+            // تفعيل زر الإجراء
+            if (action) {
+                document.getElementById(btnId).onclick = (e) => {
+                    e.stopPropagation();
+                    action.onClick();
+                };
+            }
+
+            // المؤقت (لا يعمل في حالة التحميل إلا بعد التحديث)
+            if (type !== 'loading') {
+                let timeoutId;
+                const startTimer = () => {
+                    timeoutId = setTimeout(() => {
+                        toast.style.animation = 'fadeOutDown 0.5s forwards';
+                        toast.addEventListener('animationend', () => toast.remove());
+                    }, 5000);
+                };
+                startTimer();
+                toast.onmouseenter = () => clearTimeout(timeoutId);
+                toast.onmouseleave = startTimer;
+            }
+        }
+
+        /**
+         * دالة التحميل (Loading)
+         */
+        function showLoading(title, msg = '') {
+            showToast(title, msg, 'loading');
+            const toast = toastBox.lastElementChild;
+
+            return {
+                success: (newTitle, newMsg = '') => updateToast(toast, newTitle, newMsg, 'success'),
+                error: (newTitle, newMsg = '') => updateToast(toast, newTitle, newMsg, 'error'),
+                close: () => toast.remove()
+            };
+        }
+
+        /**
+         * دالة التحديث (مساعدة للتحميل)
+         */
+        function updateToast(toast, newTitle, newMsg, type) {
+            if (!toast) return;
+
+            // تغيير الكلاس
+            toast.className = `toast ${type}`;
+            
+            // تحديد الأيقونة واللون الجديد
+            let icon = 'fa-check';
+            let color = '#22C55E';
+            if (type === 'error') { icon = 'fa-xmark'; color = '#FF5630'; }
+            if (type === 'warning') { icon = 'fa-triangle-exclamation'; color = '#FFAB00'; }
+
+            const iconEl = toast.querySelector('.toast-icon i');
+            iconEl.className = `fa-solid ${icon}`;
+
+            const titleEl = toast.querySelector('.toast-title');
+            titleEl.textContent = newTitle;
+
+            // تحديث الرسالة
+            let msgEl = toast.querySelector('.toast-message');
+            if (newMsg) {
+                if (!msgEl) {
+                    const div = document.createElement('div');
+                    div.className = 'toast-message';
+                    toast.querySelector('.toast-details').appendChild(div);
+                    msgEl = div;
+                }
+                msgEl.textContent = newMsg;
+            }
+
+            // إضافة شريط التقدم إن لم يكن موجوداً
+            if(!toast.querySelector('.toast-progress')) {
+                let prog = document.createElement('div');
+                prog.className = 'toast-progress';
+                prog.style.color = color;
+                toast.appendChild(prog);
+            }
+
+            // بدء مؤقت الإخفاء
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutDown 0.5s forwards';
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 4000);
+        }
+
+        /* === دوال التجربة (Test Scenarios) === */
+        
+        // 1. تجربة التحميل
+        function testLoadingProcess() {
+            const loader = showLoading('جارِ المعالجة...', 'يرجى الانتظار قليلاً');
+            setTimeout(() => {
+                loader.success('تمت العملية', 'تم رفع الملفات وتحديث البيانات');
+            }, 3000);
+        }
+
+        // 2. تجربة التراجع
+        function testUndoAction() {
+            showToast('تم الحذف', 'تم نقل الملف إلى سلة المهملات', 'info', {
+                text: 'تراجع (Undo)',
+                onClick: function() {
+                    alert('تم استرجاع الملف!');
+                    showToast('تم الاسترجاع', 'عاد الملف لمكانه الأصلي', 'success');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
