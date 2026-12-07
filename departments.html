@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<!-- Academy Plus - Departments. Source pen: https://codepen.io/Ahmed-m-Fawzy/pen/WbGZxmQ -->
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy Plus - Departments</title>
+</head>
+<body>
+<!-- ===== Professional Departments Slider: Full Demo Start ===== -->
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<style>
+  .academy-departments-section {
+    padding: 80px 0;
+    background:
+      radial-gradient(circle at top right, rgba(255, 159, 28, 0.10), transparent 25%),
+      linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    font-family: "Cairo", sans-serif;
+    overflow: hidden;
+  }
+
+  .academy-departments-section .section-head h2 {
+    color: #003A5E;
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .academy-departments-section .section-head p {
+    color: #6b7280 !important;
+    max-width: 760px;
+    margin: 0 auto;
+    line-height: 1.9;
+    font-size: 16px;
+  }
+
+  .academy-slider {
+    position: relative;
+    max-width: 1100px;
+    margin: 40px auto 30px;
+    background: #fff;
+    border-radius: 30px;
+    padding: 30px;
+    box-shadow: 0 24px 80px rgba(0, 58, 94, 0.12);
+    overflow: hidden;
+    border: 1px solid #eef4fa;
+  }
+
+  .academy-slide {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    min-height: 440px;
+  }
+
+  .academy-slide__img-wrap {
+    width: 360px;
+    min-width: 360px;
+    position: relative;
+  }
+
+  .academy-slide__img {
+    width: 100%;
+    height: 360px;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px rgba(255, 123, 0, 0.18);
+    background: linear-gradient(135deg, #ffb347 0%, #ff7b00 100%);
+    position: relative;
+  }
+
+  .academy-slide__img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,58,94,0.18));
+    pointer-events: none;
+  }
+
+  .academy-slide__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.02);
+  }
+
+  .academy-slide__floating {
+    position: absolute;
+    bottom: 18px;
+    right: 18px;
+    background: rgba(255,255,255,0.96);
+    color: #003A5E;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(0, 58, 94, 0.10);
+  }
+
+  .academy-slide__content {
+    flex: 1;
+    padding-left: 10px;
+  }
+
+  .academy-slide__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 159, 28, 0.12);
+    color: #ff7b00;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  .academy-slide__title {
+    font-size: 34px;
+    line-height: 1.45;
+    color: #003A5E;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+
+  .academy-slide__subtitle {
+    display: inline-block;
+    font-size: 15px;
+    color: #ff7b00;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .academy-slide__text {
+    color: #6b7280 !important;
+    line-height: 2;
+    font-size: 16px;
+    margin-bottom: 24px;
+    max-width: 95%;
+  }
+
+  .academy-slide__mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .academy-mini-card {
+    background: #f8fbff;
+    border: 1px solid #e8eff7;
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .academy-mini-card strong {
+    display: block;
+    color: #003A5E;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .academy-mini-card span {
+    color: #6b7280;
+    font-size: 13px;
+  }
+
+  .academy-slide__actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .academy-slide__button,
+  .academy-slide__link,
+  .academy-details-box__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 165px;
+    padding: 15px 24px;
+    border-radius: 16px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 800;
+    transition: 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .academy-slide__button,
+  .academy-details-box__btn {
+    color: #fff;
+    background: linear-gradient(135deg, #ff9f1c 0%, #ff7b00 100%);
+    box-shadow: 0 14px 30px rgba(255, 123, 0, 0.25);
+  }
+
+  .academy-slide__button:hover,
+  .academy-details-box__btn:hover {
+    transform: translateY(-2px);
+    color: #fff;
+  }
+
+  .academy-slide__link {
+    background: #eef5fb;
+    color: #003A5E;
+  }
+
+  .academy-slide__link:hover {
+    background: #e0edf8;
+    color: #003A5E;
+    transform: translateY(-2px);
+  }
+
+  .academy-slider .swiper-pagination {
+    position: static;
+    margin-top: 24px;
+  }
+
+  .academy-slider .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    background: #003A5E;
+    opacity: 0.22;
+    transition: 0.3s;
+  }
+
+  .academy-slider .swiper-pagination-bullet-active {
+    width: 30px;
+    border-radius: 999px;
+    background: #ff7b00;
+    opacity: 1;
+  }
+
+  .academy-slider .swiper-button-prev,
+  .academy-slider .swiper-button-next {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+    color: #003A5E;
+    box-shadow: 0 10px 22px rgba(0, 58, 94, 0.12);
+  }
+
+  .academy-slider .swiper-button-prev::after,
+  .academy-slider .swiper-button-next::after {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .academy-details-box {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #eaf0f6;
+    border-radius: 28px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0, 58, 94, 0.08);
+  }
+
+  .academy-details-box__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .academy-details-box__header h3 {
+    color: #003A5E;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .academy-details-box__tag {
+    background: rgba(255, 159, 28, 0.12);
+    color: #ff7b00;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .academy-details-box__desc {
+    color: #6b7280 !important;
+    font-size: 16px;
+    line-height: 2;
+    margin-bottom: 25px;
+  }
+
+  .academy-details-box__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .academy-stat-card {
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    border: 1px solid #e6eef7;
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .academy-stat-card strong {
+    display: block;
+    color: #003A5E;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .academy-stat-card span {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .academy-details-box__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .academy-details-card {
+    background: #f8fbff;
+    border: 1px solid #e8eff7;
+    border-radius: 20px;
+    padding: 22px;
+  }
+
+  .academy-details-card h4 {
+    font-size: 19px;
+    color: #003A5E;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+
+  .academy-details-card ul {
+    margin: 0;
+    padding-right: 18px;
+  }
+
+  .academy-details-card li {
+    color: #6b7280;
+    line-height: 1.9;
+    margin-bottom: 10px;
+  }
+
+  .academy-details-box__footer {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .academy-note {
+    margin-top: 18px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+  }
+
+  @media (max-width: 991px) {
+    .academy-slider {
+      padding: 20px;
+    }
+
+    .academy-slide {
+      flex-direction: column;
+      text-align: center;
+      min-height: auto;
+    }
+
+    .academy-slide__img-wrap {
+      width: 100%;
+      min-width: auto;
+    }
+
+    .academy-slide__img {
+      height: 280px;
+    }
+
+    .academy-slide__text {
+      max-width: 100%;
+    }
+
+    .academy-slide__mini-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .academy-slide__actions {
+      justify-content: center;
+    }
+
+    .academy-details-box__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .academy-details-box__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .academy-departments-section {
+      padding: 55px 0;
+    }
+
+    .academy-departments-section .section-head h2 {
+      font-size: 28px;
+    }
+
+    .academy-slider {
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .academy-slide__img {
+      height: 220px;
+      border-radius: 18px;
+    }
+
+    .academy-slide__title {
+      font-size: 24px;
+    }
+
+    .academy-slide__text,
+    .academy-details-box__desc {
+      font-size: 15px;
+    }
+
+    .academy-details-box {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .academy-details-box__header h3 {
+      font-size: 24px;
+    }
+
+    .academy-details-box__stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="academy-departments-section" id="departments-preview">
+  <div class="container">
+    <div class="section-head text-center mb-5">
+      <h2>اختر تخصصك المناسب</h2>
+      <p>
+        معاينة احترافية لسلايدر الأقسام. اضغط على <strong>اعرف التفاصيل</strong>
+        لمشاهدة نبذة كاملة، المميزات، وفرص العمل لكل قسم.
+      </p>
+    </div>
+
+    <div class="academy-slider swiper departments-swiper">
+      <div class="swiper-wrapper">
+
+        <!-- 1 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/20.jpg" alt="قسم الخدمات الصحية والتمريض">
+            </div>
+            <div class="academy-slide__floating">تجربة عملية + اعتماد</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">الأكثر طلبًا</span>
+            <div class="academy-slide__subtitle">Medical Track</div>
+            <h3 class="academy-slide__title">قسم الخدمات الصحية والتمريض</h3>
+            <p class="academy-slide__text">
+              قسم مميز لإعداد الطلاب للعمل في المجال الصحي من خلال التأهيل الأكاديمي والتدريب العملي.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>نظري + عملي</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>قوي جدًا</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم الخدمات الصحية والتمريض"
+                data-dept-tag="الأكثر طلبًا"
+                data-dept-desc="قسم متخصص في إعداد الطلاب للعمل في المجالات الصحية والتمريضية من خلال دراسة أكاديمية متوازنة وتدريب عملي يساعدهم على دخول سوق العمل بثقة وكفاءة."
+                data-dept-features="تدريب عملي داخل بيئات صحية,تنمية المهارات الأساسية في التمريض,تأهيل لسوق العمل الطبي,متابعة أكاديمية ومهنية"
+                data-dept-jobs="مساعد تمريض,العمل بالمراكز الطبية,العمل بالمستشفيات,العمل في الخدمات الصحية"
+                data-dept-duration="4 سنوات"
+                data-dept-system="نظري + عملي"
+                data-dept-demand="مرتفع"
+                data-dept-training="متوفر"
+                data-dept-link="تمريض .html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="تمريض .html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/26.jpg" alt="قسم إدارة الأعمال">
+            </div>
+            <div class="academy-slide__floating">قيادة + إدارة + تسويق</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">فرص متنوعة</span>
+            <div class="academy-slide__subtitle">Business Track</div>
+            <h3 class="academy-slide__title">قسم إدارة الأعمال</h3>
+            <p class="academy-slide__text">
+              مسار إداري احترافي يؤهلك لفهم عالم الإدارة والتسويق والموارد البشرية وبيئة الشركات الحديثة.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>أكاديمي تطبيقي</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>مرن</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم إدارة الأعمال"
+                data-dept-tag="فرص متنوعة"
+                data-dept-desc="قسم يركز على بناء المهارات الإدارية والعملية للطلاب، ويؤهلهم لفهم الإدارة الحديثة، تنظيم الأعمال، القيادة، والتعامل مع بيئات الشركات باحترافية."
+                data-dept-features="تعلم أساسيات الإدارة,مفاهيم التسويق والموارد البشرية,تطوير مهارات التواصل,تأهيل إداري لسوق العمل"
+                data-dept-jobs="إداري شركات,خدمة عملاء,موظف موارد بشرية,منسق أعمال"
+                data-dept-duration="4 سنوات"
+                data-dept-system="أكاديمي تطبيقي"
+                data-dept-demand="جيد جدًا"
+                data-dept-training="متوفر"
+                data-dept-link="إدارة الأعمال.html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="إدارة الأعمال.html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/22.jpg" alt="قسم التحاليل الطبية">
+            </div>
+            <div class="academy-slide__floating">دقة + مهارات مخبرية</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">مجال صحي</span>
+            <div class="academy-slide__subtitle">Lab Track</div>
+            <h3 class="academy-slide__title">قسم التحاليل الطبية</h3>
+            <p class="academy-slide__text">
+              تخصص يهتم بالمهارات المعملية والتعامل مع العينات وإعداد الطلاب للعمل في المعامل والمراكز الطبية.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>عملي مكثف</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>مطلوب</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم التحاليل الطبية"
+                data-dept-tag="مجال صحي"
+                data-dept-desc="قسم متخصص في تنمية المهارات العملية والنظرية في مجال التحاليل الطبية، مع التركيز على التدريب المعملي وإعداد الطلاب للعمل في المؤسسات الصحية."
+                data-dept-features="تدريب مخبري,تنمية الدقة المهنية,مهارات عملية قوية,إعداد لسوق العمل الصحي"
+                data-dept-jobs="فني تحاليل,العمل بالمعامل,العمل بالمراكز الطبية,العمل بالمستشفيات"
+                data-dept-duration="4 سنوات"
+                data-dept-system="عملي مكثف"
+                data-dept-demand="مرتفع"
+                data-dept-training="متوفر"
+                data-dept-link="مختبرات طبية.html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="مختبرات طبية.html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/21.jpg" alt="قسم تكنولوجيا المعلومات والذكاء الاصطناعي">
+            </div>
+            <div class="academy-slide__floating">تقنية + برمجة + مستقبل</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">مستقبل قوي</span>
+            <div class="academy-slide__subtitle">Technology Track</div>
+            <h3 class="academy-slide__title">قسم تكنولوجيا المعلومات والذكاء الاصطناعي</h3>
+            <p class="academy-slide__text">
+              قسم حديث يواكب العصر الرقمي ويؤهلك للعمل في المجالات التقنية وتطوير المهارات المستقبلية.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>تقني تطبيقي</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>مرتفع جدًا</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم تكنولوجيا المعلومات والذكاء الاصطناعي"
+                data-dept-tag="مستقبل قوي"
+                data-dept-desc="قسم حديث يمنح الطلاب أساسًا قويًا في تكنولوجيا المعلومات والذكاء الاصطناعي، مع تنمية المهارات التقنية المطلوبة في سوق العمل الرقمي."
+                data-dept-features="مواكبة التحول الرقمي,تنمية مهارات تقنية,مجالات متعددة,تجهيز للمهن المستقبلية"
+                data-dept-jobs="دعم فني,مطور مبتدئ,مسؤول نظم,العمل في المجال التقني"
+                data-dept-duration="4 سنوات"
+                data-dept-system="تقني تطبيقي"
+                data-dept-demand="مرتفع جدًا"
+                data-dept-training="متوفر"
+                data-dept-link="تكنولوچيا المعلومات.html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="تكنولوچيا المعلومات.html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/25.jpg" alt="قسم الصحافة والإعلام">
+            </div>
+            <div class="academy-slide__floating">إبداع + محتوى + ظهور</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">إبداع ومهارة</span>
+            <div class="academy-slide__subtitle">Media Track</div>
+            <h3 class="academy-slide__title">قسم الصحافة والإعلام</h3>
+            <p class="academy-slide__text">
+              مناسب للطلاب المهتمين بالإعلام والكتابة والإعداد وصناعة المحتوى والتواصل المؤثر.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>نظري + مشاريع</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>مرن ومبدع</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم الصحافة والإعلام"
+                data-dept-tag="إبداع ومهارة"
+                data-dept-desc="قسم يهتم بتطوير مهارات الطلاب في الصحافة والإعلام وصناعة المحتوى والتواصل، مع إعداد عملي يعزز حضورهم وثقتهم في المجال."
+                data-dept-features="مهارات تقديم,كتابة وإعداد,صناعة محتوى,تطوير مهارات التواصل"
+                data-dept-jobs="معد محتوى,صحفي مبتدئ,مقدم محتوى,مسؤول سوشيال ميديا"
+                data-dept-duration="4 سنوات"
+                data-dept-system="نظري + مشاريع"
+                data-dept-demand="جيد"
+                data-dept-training="متوفر"
+                data-dept-link="صحافه واعلام.html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="صحافه واعلام.html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/24.jpg" alt="قسم هندسة المساحة والإنشاءات">
+            </div>
+            <div class="academy-slide__floating">تطبيق ميداني + مشروعات</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">مجال هندسي</span>
+            <div class="academy-slide__subtitle">Engineering Track</div>
+            <h3 class="academy-slide__title">قسم هندسة المساحة والإنشاءات</h3>
+            <p class="academy-slide__text">
+              تخصص عملي يربط بين أعمال المساحة والإنشاءات والمشروعات مع إعداد هندسي مناسب لسوق العمل.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>نظري + ميداني</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>جيد جدًا</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم هندسة المساحة والإنشاءات"
+                data-dept-tag="مجال هندسي"
+                data-dept-desc="قسم هندسي تطبيقي يركز على إعداد الطلاب لفهم أساسيات المساحة والإنشاءات والعمل في المشروعات، مع تنمية المهارات الميدانية المهمة."
+                data-dept-features="مهارات ميدانية,مجال تطبيقي,تأهيل للمشروعات,أساس هندسي قوي"
+                data-dept-jobs="مساعد مساحة,العمل بالمشروعات,العمل بالمقاولات,العمل بالمكاتب الهندسية"
+                data-dept-duration="4 سنوات"
+                data-dept-system="نظري + ميداني"
+                data-dept-demand="جيد جدًا"
+                data-dept-training="متوفر"
+                data-dept-link="مساحة .html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="مساحة .html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="academy-slide swiper-slide">
+          <div class="academy-slide__img-wrap">
+            <div class="academy-slide__img">
+              <img src="images/23.jpg" alt="قسم هندسة تكنولوجيا البترول والحفر">
+            </div>
+            <div class="academy-slide__floating">صناعة + طاقة + تخصص</div>
+          </div>
+          <div class="academy-slide__content">
+            <span class="academy-slide__badge">فرص صناعية</span>
+            <div class="academy-slide__subtitle">Petroleum Track</div>
+            <h3 class="academy-slide__title">قسم هندسة تكنولوجيا البترول والحفر</h3>
+            <p class="academy-slide__text">
+              قسم متخصص للطلاب المهتمين بالطاقة والبترول والحفر والعمل في المجالات الصناعية المرتبطة بها.
+            </p>
+
+            <div class="academy-slide__mini-grid">
+              <div class="academy-mini-card"><strong>المدة</strong><span>4 سنوات</span></div>
+              <div class="academy-mini-card"><strong>النظام</strong><span>صناعي تطبيقي</span></div>
+              <div class="academy-mini-card"><strong>المستقبل</strong><span>نوعي</span></div>
+            </div>
+
+            <div class="academy-slide__actions">
+              <button
+                class="academy-slide__button"
+                type="button"
+                data-dept-title="قسم هندسة تكنولوجيا البترول والحفر"
+                data-dept-tag="فرص صناعية"
+                data-dept-desc="قسم متخصص في إعداد الطلاب لفهم أساسيات تكنولوجيا البترول والحفر والعمل في المجالات الصناعية المرتبطة بالطاقة والخدمات البترولية."
+                data-dept-features="تخصص صناعي,مجال نوعي,إعداد عملي,فرص مهنية قوية"
+                data-dept-jobs="مساعد فني,العمل بشركات الخدمات,العمل بالمواقع الصناعية,العمل بالمجال البترولي"
+                data-dept-duration="4 سنوات"
+                data-dept-system="صناعي تطبيقي"
+                data-dept-demand="جيد"
+                data-dept-training="متوفر"
+                data-dept-link="بترول .html"
+                onclick="showDeptDetails(this)"
+              >
+                اعرف التفاصيل
+              </button>
+              <a href="بترول .html" class="academy-slide__link">اذهب للقسم</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- Dynamic Details Box -->
+    <div class="academy-details-box" id="academyDetailsBox">
+      <div class="academy-details-box__header">
+        <h3 id="deptTitle">قسم الخدمات الصحية والتمريض</h3>
+        <span class="academy-details-box__tag" id="deptTag">الأكثر طلبًا</span>
+      </div>
+
+      <p class="academy-details-box__desc" id="deptDesc">
+        قسم متخصص في إعداد الطلاب للعمل في المجالات الصحية والتمريضية من خلال دراسة أكاديمية متوازنة وتدريب عملي يساعدهم على دخول سوق العمل بثقة وكفاءة.
+      </p>
+
+      <div class="academy-details-box__stats">
+        <div class="academy-stat-card">
+          <strong id="deptDuration">4 سنوات</strong>
+          <span>مدة الدراسة</span>
+        </div>
+        <div class="academy-stat-card">
+          <strong id="deptSystem">نظري + عملي</strong>
+          <span>نظام الدراسة</span>
+        </div>
+        <div class="academy-stat-card">
+          <strong id="deptDemand">مرتفع</strong>
+          <span>الطلب في السوق</span>
+        </div>
+        <div class="academy-stat-card">
+          <strong id="deptTraining">متوفر</strong>
+          <span>التدريب العملي</span>
+        </div>
+      </div>
+
+      <div class="academy-details-box__grid">
+        <div class="academy-details-card">
+          <h4>مميزات القسم</h4>
+          <ul id="deptFeatures">
+            <li>تدريب عملي داخل بيئات صحية</li>
+            <li>تنمية المهارات الأساسية في التمريض</li>
+            <li>تأهيل لسوق العمل الطبي</li>
+            <li>متابعة أكاديمية ومهنية</li>
+          </ul>
+        </div>
+
+        <div class="academy-details-card">
+          <h4>فرص العمل</h4>
+          <ul id="deptJobs">
+            <li>مساعد تمريض</li>
+            <li>العمل بالمراكز الطبية</li>
+            <li>العمل بالمستشفيات</li>
+            <li>العمل في الخدمات الصحية</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="academy-details-box__footer">
+        <a href="تمريض .html" id="deptLink" class="academy-details-box__btn">التفاصيل الكاملة</a>
+      </div>
+
+      <div class="academy-note">
+        هذه بيانات تجريبية للمعاينة، ويمكن استبدالها لاحقًا بالبيانات النهائية لكل قسم.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+  const departmentsSwiper = new Swiper('.departments-swiper', {
+    loop: true,
+    spaceBetween: 24,
+    grabCursor: true,
+    centeredSlides: false,
+    autoplay: {
+      delay: 3500,
+      disableOnInteraction: false
+    },
+    pagination: {
+      el: '.academy-slider .swiper-pagination',
+      clickable: true
+    },
+    navigation: {
+      nextEl: '.academy-slider .swiper-button-next',
+      prevEl: '.academy-slider .swiper-button-prev'
+    }
+  });
+
+  function showDeptDetails(button) {
+    const title = button.getAttribute('data-dept-title');
+    const tag = button.getAttribute('data-dept-tag');
+    const desc = button.getAttribute('data-dept-desc');
+    const features = button.getAttribute('data-dept-features').split(',');
+    const jobs = button.getAttribute('data-dept-jobs').split(',');
+    const duration = button.getAttribute('data-dept-duration');
+    const system = button.getAttribute('data-dept-system');
+    const demand = button.getAttribute('data-dept-demand');
+    const training = button.getAttribute('data-dept-training');
+    const link = button.getAttribute('data-dept-link');
+
+    document.getElementById('deptTitle').textContent = title;
+    document.getElementById('deptTag').textContent = tag;
+    document.getElementById('deptDesc').textContent = desc;
+    document.getElementById('deptDuration').textContent = duration;
+    document.getElementById('deptSystem').textContent = system;
+    document.getElementById('deptDemand').textContent = demand;
+    document.getElementById('deptTraining').textContent = training;
+    document.getElementById('deptLink').setAttribute('href', link);
+
+    document.getElementById('deptFeatures').innerHTML = features
+      .map(item => `<li>${item.trim()}</li>`)
+      .join('');
+
+    document.getElementById('deptJobs').innerHTML = jobs
+      .map(item => `<li>${item.trim()}</li>`)
+      .join('');
+
+    document.getElementById('academyDetailsBox').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+</script>
+
+<!-- ===== Professional Departments Slider: Full Demo End ===== -->
+</body>
+</html>
